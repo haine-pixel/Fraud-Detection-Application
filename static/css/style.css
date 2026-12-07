@@ -1,0 +1,33 @@
+.btn-dark-brand {
+    color: #fff;
+    background-color: #000;
+    border-color: #000;
+}
+
+.btn-dark-brand:hover,
+.btn-dark-brand:focus {
+    color: #fff;
+    background-color: #333;
+    border-color: #333;
+}
+
+.feature-icon {
+    width: 4rem;
+    height: 4rem;
+    border-radius: .75rem;
+}
+
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.risk-meter {
+    height: 1rem;
+}
+
+.figure-img {
+    border: 1px solid var(--bs-border-color);
+    border-radius: .5rem;
+}

@@ -1,102 +1,94 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
+{% block title %}Try the model{% endblock %}
+{% block content %}
+{% macro field(name, label, help_text, step="any", minimum=0, default="") %}
+<div class="col-md-6">
+    <label for="{{ name }}" class="form-label">{{ label }}</label>
+    <input type="number" id="{{ name }}" name="{{ name }}" class="form-control" step="{{ step }}" min="{{ minimum }}"
+        value="{{ form.get(name, default) }}" required>
+    <div class="form-text">{{ help_text }}</div>
+</div>
+{% endmacro %}
+<div class="container my-5" style="max-width: 860px;">
+    <h1 class="mb-2">Check a transaction</h1>
+    <p class="text-body-secondary">
+        Enter the transaction and the card's recent activity. In a real deployment the "recent activity" values
+        would be looked up automatically from the card's transaction history.
+    </p>
 
-<head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>Fraud Detection</title>
-    <meta name="description" content="">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <style>
-    </style>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-</head>
-
-<body>
-    <nav class="navbar navbar-expand-lg bg-body-tertiary">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30"
-                    fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
-                    <path
-                        d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
-                </svg>FrauDtector</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav">
-                    <li class="nav-item">
-                        <a class="nav-link active" aria-current="page" href="/">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/model">Model</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/about">About</a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
-    <div class="container mt-5">
-        <h1>Check Your Transaction</h1>
-        <form method="POST" action="/predict">
-            <div class="mb-3">
-                <label>Transaction Amount:</label>
-                <input type="number" name="amount" class="form-control" step="0.01" required>
-            </div>
-
-            <div class="mb-3">
-                <label>Country:</label>
-                <select name="country" class="form-control" required>
-                    <option value="DE">Germany (DE)</option>
-                    <option value="FR">France (FR)</option>
-                    <option value="NG">Nigeria (NG)</option>
-                    <option value="TR">Turkey (TR)</option>
-                    <option value="UK">United Kingdom (UK)</option>
-                    <option value="US">United States (US)</option>
-                </select>
-            </div>
-
-            <div class="mb-3">
-                <label>Transaction Type:</label>
-                <select name="transaction_type" class="form-control" required>
-                    <option value="ATM">ATM</option>
-                    <option value="Online">Online</option>
-                    <option value="POS">POS</option>
-                    <option value="QR">QR</option>
-                </select>
-            </div>
-
-            <div class="mb-3">
-                <label>Merchant Category:</label>
-                <select name="merchant_category" class="form-control" required>
-                    <option value="Clothing">Clothing</option>
-                    <option value="Electronics">Electronics</option>
-                    <option value="Food">Food</option>
-                    <option value="Grocery">Grocery</option>
-                    <option value="Travel">Travel</option>
-                </select>
-            </div>
-
-            <button type="submit" class="btn btn-primary btn-lg px-4 gap-3"
-                style="color: white; background-color: black; border-color:black;">Check Transaction</button>
-        </form>
+    <div class="d-flex flex-wrap gap-2 mb-4 align-items-center">
+        <span class="small text-body-secondary me-1">Load an example:</span>
+        <button type="button" class="btn btn-sm btn-outline-success" data-preset="normal">Everyday grocery shop</button>
+        <button type="button" class="btn btn-sm btn-outline-danger" data-preset="suspicious">Late-night spending spree</button>
     </div>
 
+    {% if error %}
+    <div class="alert alert-danger" role="alert">{{ error }}</div>
+    {% endif %}
 
-    <footer class="py-3 my-4">
-        <ul class="nav justify-content-center border-bottom pb-3 mb-3">
-            <li class="nav-item"><a href="/" class="nav-link px-2 text-body-secondary">Home</a></li>
-            <li class="nav-item"><a href="/about" class="nav-link px-2 text-body-secondary">About</a></li>
-        </ul>
-        <p class="text-center text-body-secondary">© 2026 Toh Dai En</p>
-    </footer>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
-        crossorigin="anonymous"></script>
-</body>
+    <form method="POST" action="{{ url_for('predict') }}" id="tx-form">
+        <h2 class="h5 mt-2">This transaction</h2>
+        <div class="row g-3 mb-4">
+            {{ field("amount", "Amount ($)", "Transaction value in USD.", step="0.01", minimum="0.01") }}
+            <div class="col-md-6">
+                <label for="merchant_category" class="form-label">Merchant category</label>
+                <select id="merchant_category" name="merchant_category" class="form-select" required>
+                    {% for category in categories %}
+                    <option value="{{ category }}" {% if form.get('merchant_category') == category %}selected{% endif %}>
+                        {{ category_labels[category] }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label for="timestamp" class="form-label">Date &amp; time</label>
+                <input type="datetime-local" id="timestamp" name="timestamp" class="form-control"
+                    value="{{ form.get('timestamp', '') }}" required>
+                <div class="form-text">Local time of the transaction.</div>
+            </div>
+            {{ field("cardholder_age", "Cardholder age", "Age in years.", step="1", minimum="16", default="40") }}
+        </div>
 
-</html>
+        <h2 class="h5">Card's recent activity</h2>
+        <div class="row g-3 mb-4">
+            {{ field("card_average_amount", "Usual spend per transaction ($)", "The card's average transaction amount.", step="0.01", minimum="0.01", default="65") }}
+            {{ field("hours_since_previous_transaction", "Hours since previous transaction", "Time since this card was last used.", default="5") }}
+            {{ field("transactions_last_24h", "Transactions in the last 24h", "Not counting this one.", step="1", default="3") }}
+            {{ field("amount_spent_last_24h", "Amount spent in the last 24h ($)", "Total of those transactions.", step="0.01", default="180") }}
+            {{ field("transactions_last_hour", "Transactions in the last hour", "Not counting this one.", step="1", default="0") }}
+        </div>
+
+        <button type="submit" class="btn btn-dark-brand btn-lg px-4">Check transaction</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const PRESETS = {
+        normal: {
+            amount: 54.20, merchant_category: "grocery_pos", timestamp: "2020-09-12T11:30", cardholder_age: 42,
+            card_average_amount: 62, hours_since_previous_transaction: 7.5, transactions_last_24h: 3,
+            amount_spent_last_24h: 150, transactions_last_hour: 0,
+        },
+        suspicious: {
+            amount: 940.75, merchant_category: "shopping_net", timestamp: "2020-09-12T23:10", cardholder_age: 42,
+            card_average_amount: 62, hours_since_previous_transaction: 0.8, transactions_last_24h: 6,
+            amount_spent_last_24h: 2350, transactions_last_hour: 1,
+        },
+    };
+    const timestampField = document.getElementById("timestamp");
+    if (!timestampField.value) {
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        timestampField.value = now.toISOString().slice(0, 16);
+    }
+    document.querySelectorAll("[data-preset]").forEach((presetButton) => {
+        presetButton.addEventListener("click", () => {
+            for (const [fieldName, value] of Object.entries(PRESETS[presetButton.dataset.preset])) {
+                document.getElementsByName(fieldName)[0].value = value;
+            }
+        });
+    });
+</script>
+{% endblock %}
