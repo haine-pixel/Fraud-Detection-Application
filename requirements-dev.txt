@@ -1,0 +1,7 @@
+# Notebook, retraining and tests
+-r requirements.txt
+ipykernel==7.1.0
+matplotlib==3.10.8
+nbconvert==7.17.2
+pytest==9.2.0
+seaborn==0.13.2

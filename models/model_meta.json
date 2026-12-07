@@ -1,0 +1,51 @@
+{
+  "model": "XGBoost + card-history features",
+  "threshold": 0.4595,
+  "trained_on": "2019-01-01 to 2020-03-23",
+  "tested_on": "2020-06-21 to 2020-12-31",
+  "n_test_transactions": 555719,
+  "n_test_frauds": 2145,
+  "test_metrics": {
+    "pr_auc": 0.9587,
+    "roc_auc": 0.9992,
+    "precision": 0.9368,
+    "recall": 0.8848,
+    "f1": 0.9101,
+    "false_positive_rate": 0.0002
+  },
+  "features": [
+    "amount",
+    "log_amount",
+    "hour_of_day",
+    "is_night",
+    "day_of_week",
+    "cardholder_age",
+    "transactions_last_hour",
+    "transactions_last_24h",
+    "amount_spent_last_24h",
+    "hours_since_previous_transaction",
+    "card_average_amount",
+    "amount_vs_card_average",
+    "merchant_category"
+  ],
+  "categories": [
+    "entertainment",
+    "food_dining",
+    "gas_transport",
+    "grocery_net",
+    "grocery_pos",
+    "health_fitness",
+    "home",
+    "kids_pets",
+    "misc_net",
+    "misc_pos",
+    "personal_care",
+    "shopping_net",
+    "shopping_pos",
+    "travel"
+  ],
+  "versions": {
+    "scikit-learn": "1.8.0",
+    "xgboost": "3.1.3"
+  }
+}
